@@ -152,48 +152,23 @@ def streak_card(total, since, current, longest):
                      f"longest streak {plural(length(longest), 'day')}", body)
 
 
-def overview_card(name, joined, facts, year):
-    body = text(28, 44, name, 20, ACCENT, weight=600)
-    for i, (value, label) in enumerate(facts):
-        y = 80 + i * 28
-        body += (f'<circle cx="33" cy="{y - 5}" r="4" fill="{ACCENT}"/>'
-                 f'<text x="48" y="{y}" font-size="14" fill="{MUTED}" font-family="{SANS}">'
-                 f'<tspan fill="{INK}" font-weight="700">{escape(value)}</tspan> {escape(label)}</text>')
+def overview_card(year):
     months = {}
     for day, (n, _) in year.items():
         months[day.replace(day=1)] = months.get(day.replace(day=1), 0) + n
     months = sorted(months.items())
-    left, right, top, base = 380, W - 60, 66, 168
+    left, right, top, base = 52, W - 28, 62, 178
     tick, ceiling = scale(max(n for _, n in months))
     points = [(left + (right - left) * i / (len(months) - 1), base - (base - top) * n / ceiling)
               for i, (_, n) in enumerate(months)]
-    body += text(right, 40, "contributions per month", 12, MUTED, "end")
-    for v in range(0, ceiling + 1, tick):
-        y = base - (base - top) * v / ceiling
-        body += f'<path d="M{left} {y:.1f}H{right}" stroke="{LINE}"/>' + text(right + 12, y + 4, v)
-    body += area(points, base)
-    for i in range(0, len(months), 2):
-        body += text(points[i][0], base + 22, f"{months[i][0]:%b}", 12, MUTED, "middle")
-    return card(210, f"{name}, joined GitHub {joined}: " + ", ".join(f"{v} {l}" for v, l in facts), body)
-
-
-def activity_card(year, today):
-    days = [today - dt.timedelta(i) for i in range(30, -1, -1)]
-    counts = [year.get(d, (0,))[0] for d in days]
-    left, right, top, base = 52, W - 28, 62, 212
-    tick, ceiling = scale(max(counts))
-    points = [(left + (right - left) * i / 30, base - (base - top) * n / ceiling) for i, n in enumerate(counts)]
     body = ""
     for v in range(0, ceiling + 1, tick):
         y = base - (base - top) * v / ceiling
-        body += f'<path d="M{left} {y:.1f}H{right}" stroke="{LINE}"/>' + text(left - 12, y + 4, v, 12, MUTED, "end")
+        body += f'<path d="M{left} {y:.1f}H{right}" stroke="{LINE}"/>' + text(left - 12, y + 4, v, anchor="end")
     body += area(points, base)
-    for (x, y), day, n in zip(points, days, counts):
-        body += (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="{ACCENT}" stroke="{BG}" stroke-width="2">'
-                 f"<title>{plural(n, 'contribution')} on {day}</title></circle>" + text(x, base + 22, day.day, 12, MUTED, "middle"))
-    period = f"{days[0]:%b} {days[0].day} - {today:%b} {today.day}"
-    body += text(W - 28, 32, period, 12, MUTED, "end")
-    return card(250, f"{plural(sum(counts), 'contribution')} in the last 31 days", body, "contributions per day")
+    for (x, _), (month, _) in zip(points, months):
+        body += text(x, base + 22, f"{month:%b}", anchor="middle")
+    return card(216, "Contributions per month over the last year", body, "contributions per month")
 
 
 def heatmap_card(year):
@@ -292,13 +267,7 @@ def main():
 
     cards = {
         "streak.svg": streak_card(total, joined, current, longest),
-        "overview.svg": overview_card(user["name"] or USER, f"{joined:%b %Y}", [
-            (f"{user['public_repos']:,}", "public repos"),
-            (f"{sum(r['stargazers_count'] for r in repos):,}", "stars earned"),
-            (f"{sum(n for n, _ in year.values()):,}", "contributions in the last year"),
-            (f"{joined:%b %Y}", "joined GitHub"),
-        ], year),
-        "activity.svg": activity_card(year, today),
+        "overview.svg": overview_card(year),
         "heatmap.svg": heatmap_card(year),
         "achievements.svg": achievements_card(earned_achievements()),
     }

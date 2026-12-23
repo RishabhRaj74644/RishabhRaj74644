@@ -11,10 +11,8 @@
     .line{fill:none;stroke:url(#g);stroke-linecap:round}
     @media (prefers-reduced-motion:no-preference){
       .draw{stroke-dasharray:1;animation:draw 2.4s ease-out}
-      .cursor{animation:blink 1.1s steps(2,jump-none) infinite}
     }
     @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-    @keyframes blink{from{opacity:1}to{opacity:0}}
   </style>
   <g clip-path="url(#c)">
     <rect width="846" height="188" fill="#0a0f0d"/>
@@ -25,6 +23,5 @@
     <circle cx="352" cy="94" r="6" fill="#2dd4bf"/>
     <text class="sans" x="38" y="111" font-size="50" font-weight="700" textLength="284" lengthAdjust="spacingAndGlyphs" fill="#f1f5fa" stroke="#0a0f0d" stroke-width="10" stroke-linejoin="round" paint-order="stroke">Rishabh Raj</text>
     <text class="mono" x="378" y="99" font-size="16" fill="#39d353" textLength="182" lengthAdjust="spacingAndGlyphs">full-stack developer</text>
-    <text class="mono" x="38" y="174" font-size="12" fill="#8fa398">$ git push origin main <tspan fill="#39d353">✓</tspan> shipped <tspan class="cursor" fill="#39d353">▌</tspan></text>
   </g>
 </svg>
