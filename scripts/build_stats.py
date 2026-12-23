@@ -9,6 +9,7 @@ import math
 import os
 import re
 import urllib.request
+from collections import deque
 from html import escape
 from pathlib import Path
 
@@ -54,6 +55,21 @@ def calendar(query=""):
     return days
 
 
+def streaks(days, today):
+    """Return the (first, last) day of the current and longest streaks, or None."""
+    runs, day = [], min(days)
+    while day <= today:
+        if days.get(day, (0,))[0]:
+            if runs and runs[-1][1] == day - dt.timedelta(1):
+                runs[-1] = (runs[-1][0], day)
+            else:
+                runs.append((day, day))
+        day += dt.timedelta(1)
+    # Today still counts as open: a streak only ends after a full empty day.
+    current = runs[-1] if runs and runs[-1][1] >= today - dt.timedelta(1) else None
+    return current, max(runs, key=lambda r: r[1] - r[0], default=None)
+
+
 def text(x, y, s, size=12, fill=MUTED, anchor="start", weight=400, font=SANS):
     return (f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" '
             f'font-weight="{weight}" font-family="{font}">{escape(str(s))}</text>')
@@ -69,6 +85,17 @@ def card(height, label, body, title=None):
 
 def plural(n, word):
     return f"{n:,} {word}" + ("" if n == 1 else "s")
+
+
+def span(run):
+    if not run:
+        return "none yet"
+    first, last = (f"{d:%b} {d.day}" for d in run)
+    return first if first == last else f"{first} - {last}"
+
+
+def length(run):
+    return (run[1] - run[0]).days + 1 if run else 0
 
 
 def smooth(points):
@@ -93,6 +120,24 @@ def scale(peak):
     return tick, tick * max(2, -(-peak // tick))
 
 
+def streak_card(year):
+    total = sum(n for n, _ in year.values())
+    current, longest = streaks(year, max(year))
+    body = "".join(f'<path d="M{x} 34V166" stroke="{LINE}"/>' for x in (282, 564))
+    for x, value, label, note in ((141, f"{total:,}", "Total contributions", "in the last year"),
+                                  (705, plural(length(longest), "day"), "Longest streak", span(longest))):
+        body += (text(x, 88, value, 34, INK, "middle", 700) + text(x, 118, label, 14, ACCENT, "middle", 600)
+                 + text(x, 142, note, 12, MUTED, "middle"))
+    body += (f'<circle cx="423" cy="76" r="40" fill="none" stroke="{ACCENT}" stroke-width="5"/>'
+             f'<circle cx="423" cy="36" r="14" fill="{BG}"/>'
+             f'<path transform="translate(412 22)" fill="{ACCENT}" d="M12 0c1 5 8 8 8 15a8.5 8.5 0 0 1-17 0c0-3 1.5-5 3-7 .5 2 1.5 3 2.500 3C8 7 9 3 12 0z"/>'
+             + text(423, 87, length(current), 32, INK, "middle", 700)
+             + text(423, 142, "Current streak", 14, ACCENT, "middle", 600)
+             + text(423, 164, span(current), 12, MUTED, "middle"))
+    return card(196, f"{total:,} contributions in the last year, current streak {plural(length(current), 'day')}, "
+                     f"longest streak {plural(length(longest), 'day')}", body)
+
+
 def overview_card(year):
     months = {}
     for day, (n, _) in year.items():
@@ -112,27 +157,94 @@ def overview_card(year):
     return card(216, "Contributions per month over the last year", body, "contributions per month")
 
 
+def snake_route(cells, food, length):
+    """Plan a closed walk over the grid that visits every food cell.
+
+    Always heads for the nearest food left, and never runs into its own body.
+    """
+    def path_to(goals):
+        body = {cell: i for i, cell in enumerate(reversed(route[-length:]))}
+        queue, came = deque([(route[-1], 0)]), {route[-1]: None}
+        while queue:
+            cell, steps = queue.popleft()
+            if cell in goals and steps:
+                path = []
+                while came[cell] is not None:
+                    path.append(cell)
+                    cell = came[cell]
+                return path[::-1]
+            col, row = cell
+            for nxt in ((col + 1, row), (col, row + 1), (col, row - 1), (col - 1, row)):
+                # A body cell is free again once the tail has moved off it.
+                if nxt in cells and nxt not in came and steps + 1 >= length - body.get(nxt, length):
+                    came[nxt] = cell
+                    queue.append((nxt, steps + 1))
+        raise SystemExit("The snake got stuck; cards left unchanged.")
+
+    route = [(0, row) for row in range(6, -1, -1)]
+    left = set(food) - set(route)
+    while left:
+        route += path_to(left)
+        left -= set(route)
+    # Come back in from the right, so the loop restarts without a U-turn.
+    if route[-1] != (1, 6):
+        route += path_to({(1, 6)})
+    return route
+
+
 def heatmap_card(year):
     first = min(year)
     first -= dt.timedelta((first.weekday() + 1) % 7)
-    left, top, pitch, body, month = 58, 66, 14.3, "", None
+    left, top, pitch, month = 58, 44, 14.3, None
+    labels, tiles, css, days = "", "", "", {}
     for day in sorted(year):
+        days[divmod((day - first).days, 7)] = day
+    route = snake_route(days, [c for c, d in days.items() if year[d][1]], 5)
+    seconds = len(route) * .13
+    eaten = {}
+    for i, cell in enumerate(route):
+        eaten.setdefault(cell, 100 * i / len(route))
+    regrow = min(99, max(95, max(eaten[c] for c, d in days.items() if year[d][1]) + 1)) if eaten else 95
+    for (col, row), day in days.items():
         n, level = year[day]
-        col, row = divmod((day - first).days, 7)
         x, y = left + col * pitch, top + row * pitch
         if row == 0:
             if day.month != month and month is not None and col < 52:
-                body += text(x, top - 10, f"{day:%b}")
+                labels += text(x, top - 12, f"{day:%b}")
             month = day.month
-        body += (f'<rect x="{x:.1f}" y="{y:.1f}" width="12" height="12" rx="3" fill="{LEVELS[level]}">'
-                 f"<title>{plural(n, 'contribution')} on {day}</title></rect>")
+        name = ""
+        if level:
+            at = eaten[col, row]
+            name = f' class="t" style="animation-name:t{col}-{row}"'
+            css += (f"@keyframes t{col}-{row}{{0%,{at:.2f}%{{fill:{LEVELS[level]}}}"
+                    f"{at + .4:.2f}%,{regrow:.2f}%{{fill:{LEVELS[0]}}}}}")
+        tiles += (f'<rect{name} x="{x:.1f}" y="{y:.1f}" width="12" height="12" rx="3" fill="{LEVELS[level]}">'
+                  f"<title>{plural(n, 'contribution')} on {day}</title></rect>")
     for row, name in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
-        body += text(left - 10, top + row * pitch + 10, name, anchor="end")
+        labels += text(left - 10, top + row * pitch + 10, name, anchor="end")
     y = top + 7 * pitch + 12
-    body += text(W - 28 - 116, y + 10, "Less", anchor="end") + text(W - 28, y + 10, "More", anchor="end")
+    labels += text(W - 28 - 116, y + 10, "Less", anchor="end") + text(W - 28, y + 10, "More", anchor="end")
     for i, color in enumerate(LEVELS):
-        body += f'<rect x="{W - 136 + i * 14.3:.1f}" y="{y:.1f}" width="12" height="12" rx="3" fill="{color}"/>'
-    return card(204, "Contribution calendar for the last year", body, "contribution calendar")
+        labels += f'<rect x="{W - 136 + i * 14.3:.1f}" y="{y:.1f}" width="12" height="12" rx="3" fill="{color}"/>'
+
+    # Only corners need a keyframe: between them the snake moves in a straight line.
+    moves = ""
+    for i, (col, row) in enumerate(route + route[:1]):
+        before, after = route[i - 1], route[(i + 1) % len(route)]
+        if i in (0, len(route)) or (before[0] != after[0] and before[1] != after[1]):
+            moves += (f"{100 * i / len(route):.3f}%{{transform:translate({left + 6 + col * pitch:.1f}px,"
+                      f"{top + 6 + row * pitch:.1f}px)}}")
+    snake = ""
+    for i in range(9, -1, -1):  # Tail first, so the head is drawn on top.
+        delay = i * .065 - seconds
+        snake += (f'<circle class="s" r="{7 - i * .4:.1f}" fill="{"#eafff0" if i == 0 else "#a6f7b8"}" '
+                  f'style="animation-delay:{delay:.3f}s"/>')
+    style = (f"<style>.s{{display:none}}@media (prefers-reduced-motion:no-preference){{"
+             f".s{{display:inline;animation:s {seconds:.2f}s linear infinite}}"
+             f".t{{animation-duration:{seconds:.2f}s;animation-timing-function:linear;animation-iteration-count:infinite}}}}"
+             f"@keyframes s{{{moves}}}{css}</style>")
+    return card(182, "Contribution calendar for the last year, with a snake eating the green tiles",
+                style + labels + tiles + snake)
 
 
 def donut(x, title, values, colors):
@@ -180,6 +292,7 @@ def main():
 
     year = calendar()
     cards = {
+        "streak.svg": streak_card(year),
         "overview.svg": overview_card(year),
         "heatmap.svg": heatmap_card(year),
     }
