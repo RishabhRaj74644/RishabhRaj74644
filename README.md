@@ -1,7 +1,7 @@
-<a href="https://rishabhraj-portfolio.vercel.app/"><img src="./assets/banner.svg" alt="Rishabh Raj: full-stack developer, MERN" width="100%"></a>
+<a href="https://rishabhraj-portfolio.vercel.app/"><img src="./assets/banner.svg" alt="Rishabh Raj: full-stack developer></a>
 
 <p align="center">
-B.Tech CSE (Cloud Computing &amp; Automation) <b>@VIT Bhopal</b> · Class of 2028
+B.Tech CSE (Cloud Computing &amp; Automation) <b>@VIT Bhopal</b> 
 </p>
 
 <p align="center">
