@@ -13,7 +13,16 @@ I build complete web applications, from database schema to polished UI.
 
 ## 🚀 Featured Project
 
-💬 **Chatly**: a chat app.
+### 💬 [Chatly](https://github.com/RishabhRaj74644/Chat-App)
+
+A real-time chat app with audio and video calls. **[Live demo](https://chat-app-uay3.onrender.com)** · **[Source code](https://github.com/RishabhRaj74644/Chat-App)**
+
+- **Messaging:** instant one-to-one chat with images, files, emoji, online status and read receipts
+- **Calls:** WebRTC audio and video calls with screen sharing and automatic reconnection
+- **Peek-to-Read:** private messages stay blurred until the receiver presses and holds them
+- **Smart Outbox:** messages sent offline are queued and retried without creating duplicates
+
+**Built with:** React, Redux Toolkit, Tailwind CSS, Node.js, Express, MongoDB, Socket.IO, WebRTC, Cloudinary, JWT
 
 ## 🛠️ Tech Stack
 
