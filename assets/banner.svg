@@ -1,27 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 846 188" width="846" height="188" role="img" aria-label="Rishabh Raj: full-stack developer">
   <title>Rishabh Raj: full-stack developer</title>
   <defs>
-    <pattern id="grid" width="84.6" height="47" patternUnits="userSpaceOnUse"><path d="M84.6 0V47H0" fill="none" stroke="#39d353" stroke-opacity=".09"/></pattern>
-    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="360" y2="0"><stop stop-color="#39d353"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient>
+    <pattern id="grid" width="84.6" height="47" patternUnits="userSpaceOnUse"><path d="M84.6 0V47H0" fill="none" stroke="#39d353" stroke-opacity=".07"/></pattern>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="141" y2="0" spreadMethod="reflect"><stop stop-color="#39d353"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient>
+    <linearGradient id="f"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".08" stop-color="#fff"/><stop offset=".6" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="846" height="188"><rect width="846" height="188" fill="url(#f)"/></mask>
     <clipPath id="c"><rect width="846" height="188" rx="14"/></clipPath>
   </defs>
   <style>
     .sans{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Ubuntu,Helvetica,Arial,sans-serif}
     .mono{font-family:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',Menlo,monospace}
-    .line{fill:none;stroke:url(#g);stroke-linecap:round}
+    /* Each wave slides by exactly one of its own periods, so the loop has no visible seam. */
     @media (prefers-reduced-motion:no-preference){
-      .draw{stroke-dasharray:1;animation:draw 2.4s ease-out}
+      .w1{animation:w1 9s linear infinite}
+      .w2{animation:w2 16s linear infinite}
+      .w3{animation:w3 24s linear infinite}
     }
-    @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+    @keyframes w1{to{transform:translateX(282px)}}
+    @keyframes w2{to{transform:translateX(376px)}}
+    @keyframes w3{to{transform:translateX(470px)}}
   </style>
   <g clip-path="url(#c)">
     <rect width="846" height="188" fill="#0a0f0d"/>
     <rect width="846" height="188" fill="url(#grid)"/>
-    <path class="line" stroke-width="8" stroke-opacity=".16" d="M20 94C36 94 38 47 62 47H150C182 47 176 141 208 141H300C330 141 326 94 352 94"/>
-    <path class="line draw" pathLength="1" stroke-width="2.5" d="M20 94C36 94 38 47 62 47H150C182 47 176 141 208 141H300C330 141 326 94 352 94"/>
-    <g fill="#0a0f0d" stroke="url(#g)" stroke-width="2.5"><circle cx="76" cy="47" r="5"/><circle cx="136" cy="47" r="5"/><circle cx="222" cy="141" r="5"/><circle cx="286" cy="141" r="5"/></g>
-    <circle cx="352" cy="94" r="6" fill="#2dd4bf"/>
-    <text class="sans" x="38" y="111" font-size="50" font-weight="700" textLength="284" lengthAdjust="spacingAndGlyphs" fill="#f1f5fa" stroke="#0a0f0d" stroke-width="10" stroke-linejoin="round" paint-order="stroke">Rishabh Raj</text>
-    <text class="mono" x="378" y="99" font-size="16" fill="#39d353" textLength="182" lengthAdjust="spacingAndGlyphs">full-stack developer</text>
+    <g mask="url(#fade)" fill="none" stroke-linecap="round">
+      <path class="w3" stroke="#2dd4bf" stroke-opacity=".16" stroke-width="1.5" d="M-470 36C-384.4 36 -320.6 152 -235 152C-149.4 152 -85.6 36 0 36C85.6 36 149.4 152 235 152C320.6 152 384.4 36 470 36C555.6 36 619.4 152 705 152C790.6 152 854.4 36 940 36C1025.6 36 1089.4 152 1175 152C1260.6 152 1324.4 36 1410 36"/>
+      <path class="w2" stroke="#39d353" stroke-opacity=".26" stroke-width="1.5" d="M-376 60C-307.5 60 -256.5 128 -188 128C-119.5 128 -68.5 60 0 60C68.5 60 119.5 128 188 128C256.5 128 307.5 60 376 60C444.5 60 495.5 128 564 128C632.5 128 683.5 60 752 60C820.5 60 871.5 128 940 128C1008.5 128 1059.5 60 1128 60C1196.5 60 1247.5 128 1316 128"/>
+      <g class="w1" stroke="url(#g)">
+        <path stroke-width="14" stroke-opacity=".07" d="M-282 48C-230.6 48 -192.4 140 -141 140C-89.6 140 -51.4 48 0 48C51.4 48 89.6 140 141 140C192.4 140 230.6 48 282 48C333.4 48 371.6 140 423 140C474.4 140 512.6 48 564 48C615.4 48 653.6 140 705 140C756.4 140 794.6 48 846 48C897.4 48 935.6 140 987 140C1038.4 140 1076.6 48 1128 48"/>
+        <path stroke-width="7" stroke-opacity=".16" d="M-282 48C-230.6 48 -192.4 140 -141 140C-89.6 140 -51.4 48 0 48C51.4 48 89.6 140 141 140C192.4 140 230.6 48 282 48C333.4 48 371.6 140 423 140C474.4 140 512.6 48 564 48C615.4 48 653.6 140 705 140C756.4 140 794.6 48 846 48C897.4 48 935.6 140 987 140C1038.4 140 1076.6 48 1128 48"/>
+        <path stroke-width="2.5" d="M-282 48C-230.6 48 -192.4 140 -141 140C-89.6 140 -51.4 48 0 48C51.4 48 89.6 140 141 140C192.4 140 230.6 48 282 48C333.4 48 371.6 140 423 140C474.4 140 512.6 48 564 48C615.4 48 653.6 140 705 140C756.4 140 794.6 48 846 48C897.4 48 935.6 140 987 140C1038.4 140 1076.6 48 1128 48"/>
+      </g>
+    </g>
+    <text class="sans" x="38" y="111" font-size="50" font-weight="700" textLength="284" lengthAdjust="spacingAndGlyphs" fill="#f1f5fa" stroke="#0a0f0d" stroke-width="12" stroke-linejoin="round" paint-order="stroke">Rishabh Raj</text>
+    <text class="mono" x="378" y="99" font-size="16" fill="#39d353" stroke="#0a0f0d" stroke-width="10" stroke-linejoin="round" paint-order="stroke" textLength="182" lengthAdjust="spacingAndGlyphs">full-stack developer</text>
   </g>
 </svg>

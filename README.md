@@ -9,19 +9,11 @@ B.Tech CSE (Cloud Computing &amp; Automation) <b>@VIT Bhopal</b>
 <a href="https://www.linkedin.com/in/rishabh-raj3/"><img src="./assets/btn-linkedin.svg" alt="LinkedIn" height="30"></a>
 </p>
 
-## 🏆 GitHub Achievements
-
-<p><img src="./assets/achievements.svg" alt="GitHub achievements, earned and still locked" width="100%"></p>
-
 ## 🛠️ Tech Stack
 
 <p align="center">
 <img src="./assets/stack.svg" alt="JavaScript, Python, C++, Go, HTML, CSS, React, Tailwind CSS, Node.js, Express, MongoDB, Docker, Git, PyTorch, TensorFlow, scikit-learn">
 </p>
-
-## 📊 GitHub Analytics
-
-<p><img src="./assets/streak.svg" alt="Total contributions, current streak and longest streak" width="100%"></p>
 
 ## 📌 GitHub Overview
 

@@ -8,7 +8,6 @@ import json
 import math
 import os
 import re
-import urllib.error
 import urllib.request
 from html import escape
 from pathlib import Path
@@ -20,14 +19,6 @@ BG, LINE, INK, MUTED, ACCENT = "#0a0f0d", "#1c2a22", "#e9f3ec", "#8fa398", "#39d
 LEVELS = ["#151d19", "#0e4429", "#006d32", "#26a641", "#39d353"]
 # Checked for colour-blind separation in this order; anything past four becomes "Other".
 SERIES, OTHER = ["#1fa845", "#3987e5", "#c98500", "#d55181"], "#5b6b62"
-ACHIEVEMENTS = [
-    ("quickdraw", "Quickdraw", "🤠"),
-    ("yolo", "YOLO", "🎲"),
-    ("pull-shark", "Pull Shark", "🦈"),
-    ("pair-extraordinaire", "Pair Extraordinaire", "🤝"),
-    ("galaxy-brain", "Galaxy Brain", "🧠"),
-    ("starstruck", "Starstruck", "🌟"),
-]
 SANS = "'Segoe UI',-apple-system,BlinkMacSystemFont,Ubuntu,Helvetica,Arial,sans-serif"
 MONO = "ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',Menlo,monospace"
 
@@ -63,31 +54,6 @@ def calendar(query=""):
     return days
 
 
-def streaks(days, today):
-    """Return the (first, last) day of the current and longest streaks, or None."""
-    runs, day = [], min(days)
-    while day <= today:
-        if days.get(day, (0,))[0]:
-            if runs and runs[-1][1] == day - dt.timedelta(1):
-                runs[-1] = (runs[-1][0], day)
-            else:
-                runs.append((day, day))
-        day += dt.timedelta(1)
-    # Today still counts as open: a streak only ends after a full empty day.
-    current = runs[-1] if runs and runs[-1][1] >= today - dt.timedelta(1) else None
-    return current, max(runs, key=lambda r: r[1] - r[0], default=None)
-
-
-def earned_achievements():
-    try:
-        page = get(f"https://github.com/{USER}?tab=achievements")
-    except urllib.error.HTTPError as e:
-        if e.code == 404:  # GitHub has no achievements page until the first one is earned.
-            return set()
-        raise
-    return set(re.findall(r'data-achievement-slug="([^"]+)"', page))
-
-
 def text(x, y, s, size=12, fill=MUTED, anchor="start", weight=400, font=SANS):
     return (f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" '
             f'font-weight="{weight}" font-family="{font}">{escape(str(s))}</text>')
@@ -103,17 +69,6 @@ def card(height, label, body, title=None):
 
 def plural(n, word):
     return f"{n:,} {word}" + ("" if n == 1 else "s")
-
-
-def span(run):
-    if not run:
-        return "none yet"
-    first, last = (f"{d:%b} {d.day}" for d in run)
-    return first if first == last else f"{first} - {last}"
-
-
-def length(run):
-    return (run[1] - run[0]).days + 1 if run else 0
 
 
 def smooth(points):
@@ -132,24 +87,10 @@ def area(points, base):
 
 
 def scale(peak):
-    tick = max(1, -(-peak // 4))
+    """Return a round tick size and the axis top for values up to peak."""
+    steps = (m * 10 ** e for e in range(7) for m in (1, 2, 5))
+    tick = next(s for s in steps if s * 5 >= peak)
     return tick, tick * max(2, -(-peak // tick))
-
-
-def streak_card(total, since, current, longest):
-    body = "".join(f'<path d="M{x} 34V166" stroke="{LINE}"/>' for x in (282, 564))
-    for x, value, label, note in ((141, f"{total:,}", "Total contributions", f"{since:%b} {since.day}, {since.year} - today"),
-                                  (705, plural(length(longest), "day"), "Longest streak", span(longest))):
-        body += (text(x, 88, value, 34, INK, "middle", 700) + text(x, 118, label, 14, ACCENT, "middle", 600)
-                 + text(x, 142, note, 12, MUTED, "middle"))
-    body += (f'<circle cx="423" cy="76" r="40" fill="none" stroke="{ACCENT}" stroke-width="5"/>'
-             f'<circle cx="423" cy="36" r="14" fill="{BG}"/>'
-             f'<path transform="translate(412 22)" fill="{ACCENT}" d="M12 0c1 5 8 8 8 15a8.5 8.5 0 0 1-17 0c0-3 1.5-5 3-7 .5 2 1.5 3 2.500 3C8 7 9 3 12 0z"/>'
-             + text(423, 87, length(current), 32, INK, "middle", 700)
-             + text(423, 142, "Current streak", 14, ACCENT, "middle", 600)
-             + text(423, 164, span(current), 12, MUTED, "middle"))
-    return card(196, f"{total:,} total contributions, current streak {plural(length(current), 'day')}, "
-                     f"longest streak {plural(length(longest), 'day')}", body)
 
 
 def overview_card(year):
@@ -191,9 +132,7 @@ def heatmap_card(year):
     body += text(W - 28 - 116, y + 10, "Less", anchor="end") + text(W - 28, y + 10, "More", anchor="end")
     for i, color in enumerate(LEVELS):
         body += f'<rect x="{W - 136 + i * 14.3:.1f}" y="{y:.1f}" width="12" height="12" rx="3" fill="{color}"/>'
-    total = sum(n for n, _ in year.values())
-    label = f"{plural(total, 'contribution')} in the last year"
-    return card(204, label, body, label)
+    return card(204, "Contribution calendar for the last year", body, "contribution calendar")
 
 
 def donut(x, title, values, colors):
@@ -227,22 +166,7 @@ def languages_card(by_repo, by_size):
     return card(196, "Top languages: " + ", ".join(names), body)
 
 
-def achievements_card(earned):
-    step, body = (W - 48) / len(ACHIEVEMENTS), ""
-    for i, (slug, name, icon) in enumerate(ACHIEVEMENTS):
-        x, got = 24 + step * (i + .5), slug in earned
-        body += (f'<circle cx="{x:.1f}" cy="88" r="32" fill="{LEVELS[1] if got else LEVELS[0]}" '
-                 f'stroke="{ACCENT if got else LINE}" stroke-width="2"/>'
-                 f'<text x="{x:.1f}" y="98" font-size="28" text-anchor="middle" opacity="{1 if got else .35}">{icon}</text>'
-                 + text(x, 144, name, 12, INK if got else MUTED, "middle", 600)
-                 + text(x, 162, "earned" if got else "locked", 12, ACCENT if got else MUTED, "middle"))
-    count = sum(slug in earned for slug, _, _ in ACHIEVEMENTS)
-    label = f"{count} of {len(ACHIEVEMENTS)} achievements earned"
-    return card(184, label, body, label)
-
-
 def main():
-    user = api(f"users/{USER}")
     repos = api(f"users/{USER}/repos?per_page=100&type=owner")
     by_repo, by_size = {}, {}
     for repo in repos:
@@ -255,21 +179,9 @@ def main():
                 by_repo[main_language] = by_repo.get(main_language, 0) + 1
 
     year = calendar()
-    today = max(year)
-    joined = dt.date.fromisoformat(user["created_at"][:10])
-    days = {}
-    for y in range(joined.year, today.year + 1):
-        days.update(calendar(f"?from={y}-01-01&to={y}-12-31"))
-    days.update(year)
-    days = {d: v for d, v in days.items() if d <= today}
-    total = sum(n for n, _ in days.values())
-    current, longest = streaks(days, today)
-
     cards = {
-        "streak.svg": streak_card(total, joined, current, longest),
         "overview.svg": overview_card(year),
         "heatmap.svg": heatmap_card(year),
-        "achievements.svg": achievements_card(earned_achievements()),
     }
     if by_size:
         cards["languages.svg"] = languages_card(by_repo, by_size)
