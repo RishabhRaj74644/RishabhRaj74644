@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 846 188" width="846" height="188" role="img" aria-label="Rishabh Raj: full-stack developer, MERN">
-  <title>Rishabh Raj: full-stack developer, MERN</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 846 188" width="846" height="188" role="img" aria-label="Rishabh Raj: full-stack developer">
+  <title>Rishabh Raj: full-stack developer</title>
   <defs>
-    <pattern id="grid" width="84.6" height="47" patternUnits="userSpaceOnUse"><path d="M84.6 0V47H0" fill="none" stroke="#64b5f6" stroke-opacity=".09"/></pattern>
-    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="360" y2="0"><stop stop-color="#64b5f6"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+    <pattern id="grid" width="84.6" height="47" patternUnits="userSpaceOnUse"><path d="M84.6 0V47H0" fill="none" stroke="#39d353" stroke-opacity=".09"/></pattern>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="360" y2="0"><stop stop-color="#39d353"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient>
     <clipPath id="c"><rect width="846" height="188" rx="14"/></clipPath>
   </defs>
   <style>
@@ -17,14 +17,14 @@
     @keyframes blink{from{opacity:1}to{opacity:0}}
   </style>
   <g clip-path="url(#c)">
-    <rect width="846" height="188" fill="#07090d"/>
+    <rect width="846" height="188" fill="#0a0f0d"/>
     <rect width="846" height="188" fill="url(#grid)"/>
     <path class="line" stroke-width="8" stroke-opacity=".16" d="M20 94C36 94 38 47 62 47H150C182 47 176 141 208 141H300C330 141 326 94 352 94"/>
     <path class="line draw" pathLength="1" stroke-width="2.5" d="M20 94C36 94 38 47 62 47H150C182 47 176 141 208 141H300C330 141 326 94 352 94"/>
-    <g fill="#07090d" stroke="url(#g)" stroke-width="2.5"><circle cx="76" cy="47" r="5"/><circle cx="136" cy="47" r="5"/><circle cx="222" cy="141" r="5"/><circle cx="286" cy="141" r="5"/></g>
-    <circle cx="352" cy="94" r="6" fill="#a78bfa"/>
-    <text class="sans" x="38" y="111" font-size="50" font-weight="700" textLength="284" lengthAdjust="spacingAndGlyphs" fill="#f1f5fa" stroke="#07090d" stroke-width="10" stroke-linejoin="round" paint-order="stroke">Rishabh Raj</text>
-    <text class="mono" x="378" y="99" font-size="16" fill="#64b5f6" textLength="246" lengthAdjust="spacingAndGlyphs">full-stack developer · MERN</text>
-    <text class="mono" x="38" y="174" font-size="12" fill="#8b98a9">$ git push origin main <tspan fill="#64b5f6">✓</tspan> shipped <tspan class="cursor" fill="#64b5f6">▌</tspan></text>
+    <g fill="#0a0f0d" stroke="url(#g)" stroke-width="2.5"><circle cx="76" cy="47" r="5"/><circle cx="136" cy="47" r="5"/><circle cx="222" cy="141" r="5"/><circle cx="286" cy="141" r="5"/></g>
+    <circle cx="352" cy="94" r="6" fill="#2dd4bf"/>
+    <text class="sans" x="38" y="111" font-size="50" font-weight="700" textLength="284" lengthAdjust="spacingAndGlyphs" fill="#f1f5fa" stroke="#0a0f0d" stroke-width="10" stroke-linejoin="round" paint-order="stroke">Rishabh Raj</text>
+    <text class="mono" x="378" y="99" font-size="16" fill="#39d353" textLength="182" lengthAdjust="spacingAndGlyphs">full-stack developer</text>
+    <text class="mono" x="38" y="174" font-size="12" fill="#8fa398">$ git push origin main <tspan fill="#39d353">✓</tspan> shipped <tspan class="cursor" fill="#39d353">▌</tspan></text>
   </g>
 </svg>
