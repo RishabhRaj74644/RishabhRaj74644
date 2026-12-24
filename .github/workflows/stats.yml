@@ -2,11 +2,10 @@ name: Update profile stats
 
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/**", ".github/workflows/stats.yml"]
 
 permissions:
   contents: write
@@ -15,9 +14,17 @@ concurrency: profile-stats
 
 jobs:
   update:
+    # Never react to this workflow's own commits.
+    if: github.event_name != 'push' || github.event.head_commit.author.name != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
+      # GitHub needs a moment to add a fresh push to the contribution calendar.
+      - if: github.event_name == 'push'
+        run: sleep 90
+      # Take the newest main, not the triggering commit, so a queued run can't conflict with the previous one.
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - run: python3 scripts/build_stats.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
