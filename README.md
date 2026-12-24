@@ -12,7 +12,7 @@ B.Tech CSE (Cloud Computing &amp; Automation) <b>@VIT Bhopal</b>
 ## 🛠️ Tech Stack
 
 <p align="center">
-<img src="./assets/stack.svg" alt="JavaScript, Python, C++, Go, HTML, CSS, React, Tailwind CSS, Node.js, Express, MongoDB, Docker, Git, PyTorch, TensorFlow, scikit-learn">
+<img src="./assets/stack.svg" alt="JavaScript, Python, C++, Go, HTML, CSS, React, Tailwind CSS, Next.js, Node.js, Express, MongoDB, Docker, Git, PyTorch, TensorFlow, scikit-learn, TypeScript">
 </p>
 
 ## 📌 GitHub Overview
