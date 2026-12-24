@@ -199,12 +199,14 @@ def heatmap_card(year):
     labels, tiles, css, days = "", "", "", {}
     for day in sorted(year):
         days[divmod((day - first).days, 7)] = day
-    route = snake_route(days, [c for c, d in days.items() if year[d][1]], 5)
+    # Let the snake use the blank rest of the current week, or it could enter it and not get out.
+    grid = {(col, row) for col in range(max(days)[0] + 1) for row in range(7)}
+    route = snake_route(grid, [c for c, d in days.items() if year[d][1]], 5)
     seconds = len(route) * .13
     eaten = {}
     for i, cell in enumerate(route):
         eaten.setdefault(cell, 100 * i / len(route))
-    regrow = min(99, max(95, max(eaten[c] for c, d in days.items() if year[d][1]) + 1)) if eaten else 95
+    regrow = min(99, max(95, max((eaten[c] for c, d in days.items() if year[d][1]), default=0) + 1))
     for (col, row), day in days.items():
         n, level = year[day]
         x, y = left + col * pitch, top + row * pitch
