@@ -4,6 +4,7 @@ Standard library only. If GitHub is unreachable or its markup changes, this exit
 with an error before writing anything, so the README keeps the last good cards.
 """
 import datetime as dt
+import hashlib
 import json
 import math
 import os
@@ -280,6 +281,16 @@ def languages_card(by_repo, by_size):
     return card(196, "Top languages: " + ", ".join(names), body)
 
 
+def version_images(cards):
+    """Give each card's README link a version, so browsers never show an old copy."""
+    readme = ASSETS.parent / "README.md"
+    page = readme.read_text(encoding="utf-8")
+    for name, svg in cards.items():
+        version = hashlib.sha256(svg.encode("utf-8")).hexdigest()[:10]
+        page = re.sub(rf"(\./assets/{re.escape(name)})(\?v=\w+)?", rf"\g<1>?v={version}", page)
+    readme.write_text(page, encoding="utf-8", newline="\n")
+
+
 def main():
     repos = api(f"users/{USER}/repos?per_page=100&type=owner")
     by_repo, by_size = {}, {}
@@ -302,6 +313,7 @@ def main():
         cards["languages.svg"] = languages_card(by_repo, by_size)
     for name, svg in cards.items():
         (ASSETS / name).write_text(svg, encoding="utf-8", newline="\n")
+    version_images(cards)
 
 
 if __name__ == "__main__":
