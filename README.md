@@ -17,10 +17,10 @@ B.Tech CSE (Cloud Computing &amp; Automation) <b>@VIT Bhopal</b>
 
 ## 📌 GitHub Overview
 
-<p><img src="./assets/streak.svg?v=144d5b905e" alt="Total contributions in the last year, current streak and longest streak" width="100%"></p>
+<p><img src="./assets/streak.svg?v=b26065731e" alt="Total contributions in the last year, current streak and longest streak" width="100%"></p>
 
-<p><img src="./assets/overview.svg?v=2b2e40204e" alt="Contributions per month over the last year" width="100%"></p>
+<p><img src="./assets/overview.svg?v=8dc491a345" alt="Contributions per month over the last year" width="100%"></p>
 
 <p><img src="./assets/languages.svg?v=7b8673b7e8" alt="Top languages by repo and by code size" width="100%"></p>
 
-<p><img src="./assets/heatmap.svg?v=14396351b6" alt="Contribution calendar for the last year, with a snake eating the green tiles" width="100%"></p>
+<p><img src="./assets/heatmap.svg?v=f7b2a31ebf" alt="Contribution calendar for the last year, with a snake eating the green tiles" width="100%"></p>
