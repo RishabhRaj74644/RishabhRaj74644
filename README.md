@@ -23,4 +23,4 @@ B.Tech CSE (Cloud Computing &amp; Automation) <b>@VIT Bhopal</b>
 
 <p><img src="./assets/languages.svg?v=036775a54b" alt="Top languages by repo and by code size" width="100%"></p>
 
-<p><img src="./assets/heatmap.svg?v=60647676b1" alt="Contribution calendar for the last year, with a snake eating the green tiles" width="100%"></p>
+<p><img src="./assets/heatmap.svg?v=b1d3c5282d" alt="Contribution calendar for the last year, with a snake eating the green tiles" width="100%"></p>
