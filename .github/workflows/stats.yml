@@ -2,7 +2,9 @@ name: Update profile stats
 
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    # GitHub drops most scheduled runs (every 30 minutes really ran about every 4 hours),
+    # so ask often, away from the busy start of the hour.
+    - cron: "3-59/10 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -18,22 +20,26 @@ jobs:
     if: github.event_name != 'push' || github.event.head_commit.author.name != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
-      # GitHub needs a moment to add a fresh push to the contribution calendar.
-      - if: github.event_name == 'push'
-        run: sleep 90
       # Take the newest main, not the triggering commit, so a queued run can't conflict with the previous one.
       - uses: actions/checkout@v4
         with:
           ref: main
-      - run: python3 scripts/build_stats.py
+      - name: Draw the cards and commit any change
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - name: Commit changed cards
+          # GitHub can take minutes to add a fresh push to the contribution calendar,
+          # so a push run looks again a few times. Other runs look once.
+          WAITS: ${{ github.event_name == 'push' && '0 90 180 300' || '0' }}
         run: |
-          git add assets README.md
-          git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update profile stats"
-          git pull --rebase
-          git push
+          for wait in $WAITS; do
+            sleep "$wait"
+            python3 scripts/build_stats.py
+            git add assets README.md
+            if ! git diff --cached --quiet; then
+              git commit -m "Update profile stats"
+              git pull --rebase
+              git push
+            fi
+          done
