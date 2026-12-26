@@ -5,6 +5,8 @@ on:
     # GitHub drops most scheduled runs (every 30 minutes really ran about every 4 hours),
     # so ask often, away from the busy start of the hour.
     - cron: "3-59/10 * * * *"
+  # Also how other repos and outside schedulers ask for an update after a push elsewhere.
+  # Their token only needs "Actions: write" on this repo, so it can't change any code.
   workflow_dispatch:
   push:
     branches: [main]
@@ -12,7 +14,10 @@ on:
 permissions:
   contents: write
 
-concurrency: profile-stats
+concurrency:
+  group: profile-stats
+  # A new push or request replaces a run that is only rechecking. A scheduled run waits instead.
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
   update:
@@ -28,8 +33,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           # GitHub can take minutes to add a fresh push to the contribution calendar,
-          # so a push run looks again a few times. Other runs look once.
-          WAITS: ${{ github.event_name == 'push' && '0 90 180 300' || '0' }}
+          # so look again a few times. Scheduled runs look once.
+          WAITS: ${{ github.event_name == 'schedule' && '0' || '0 90 180 300' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -9,12 +9,14 @@ import json
 import math
 import os
 import re
+import time
 import urllib.request
 from collections import deque
 from html import escape
 from pathlib import Path
 
 USER = "RishabhRaj74644"
+FIRST_YEAR = 2025  # When the account was created.
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 W = 846
 BG, LINE, INK, MUTED, ACCENT = "#0a0f0d", "#1c2a22", "#e9f3ec", "#8fa398", "#39d353"
@@ -30,8 +32,14 @@ def get(url):
     token = os.environ.get("GITHUB_TOKEN")
     if token and url.startswith("https://api.github.com/"):
         headers["Authorization"] = f"Bearer {token}"
-    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as r:
-        return r.read().decode("utf-8")
+    for wait in (2, 5, None):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as r:
+                return r.read().decode("utf-8")
+        except OSError as error:
+            if wait is None:
+                raise SystemExit(f"Could not fetch {url}: {error}")
+            time.sleep(wait)
 
 
 def api(path):
@@ -39,7 +47,12 @@ def api(path):
 
 
 def calendar(query=""):
-    """Return {date: (count, level)} from a public contribution calendar."""
+    """Return {date: (count, level)} from a public contribution calendar.
+
+    It covers every repo, plus private ones while the profile shows private
+    contributions. Days are GitHub's own (UTC) days. Anything unreadable is an error,
+    never a zero.
+    """
     page = get(f"https://github.com/users/{USER}/contributions{query}")
     cells = {}
     for tag in re.findall(r"<td\b[^>]*data-date=[^>]*>", page):
@@ -48,12 +61,25 @@ def calendar(query=""):
     days = {}
     for cell, text in re.findall(r'<tool-tip\b[^>]*\bfor="([^"]+)"[^>]*>([^<]*)', page):
         if cell in cells:
-            n = re.match(r"\s*([\d,]+) contribution", text)
+            n = re.match(r"\s*(No|[\d,]+) contributions?\b", text)
+            if not n:
+                raise SystemExit(f"Could not read calendar day {text!r}; cards left unchanged.")
             date, level = cells[cell]
-            days[date] = (int(n[1].replace(",", "")) if n else 0, level)
-    if len(days) < 300:
-        raise SystemExit("Could not read the contribution calendar; cards left unchanged.")
+            days[date] = (0 if n[1] == "No" else int(n[1].replace(",", "")), level)
+    if len(days) < 300 or len(days) != len(cells) or (max(days) - min(days)).days + 1 != len(days):
+        raise SystemExit(f"The contribution calendar has missing days ({len(days)} read); cards left unchanged.")
+    total, shown = sum(n for n, _ in days.values()), re.search(r"([\d,]+)\s+contributions?\s+in\b", page)
+    if not shown or int(shown[1].replace(",", "")) != total:
+        raise SystemExit(f"The days add up to {total}, but GitHub shows {shown and shown[1]}; cards left unchanged.")
     return days
+
+
+def history(year):
+    """Extend the last year's calendar back to the start of the account."""
+    days = {}
+    for y in range(FIRST_YEAR, max(year).year + 1):
+        days.update(calendar(f"?from={y}-01-01&to={y}-12-31"))
+    return {**days, **year}
 
 
 def streaks(days, today):
@@ -123,7 +149,8 @@ def scale(peak):
 
 def streak_card(year):
     total = sum(n for n, _ in year.values())
-    current, longest = streaks(year, max(year))
+    # Use the full history, so a streak is never cut off where the last year begins.
+    current, longest = streaks(history(year), max(year))
     body = "".join(f'<path d="M{x} 34V166" stroke="{LINE}"/>' for x in (282, 564))
     for x, value, label, note in ((141, f"{total:,}", "Total contributions", "in the last year"),
                                   (705, plural(length(longest), "day"), "Longest streak", span(longest))):
@@ -303,14 +330,19 @@ def main():
                 main_language = max(sizes, key=sizes.get)
                 by_repo[main_language] = by_repo.get(main_language, 0) + 1
 
+    if not by_size:
+        raise SystemExit("GitHub returned no repository languages; cards left unchanged.")
+
     year = calendar()
+    today = dt.datetime.now(dt.timezone.utc).date()
+    if max(year) < today - dt.timedelta(1):
+        raise SystemExit(f"The contribution calendar is out of date (ends {max(year)}); cards left unchanged.")
     cards = {
         "streak.svg": streak_card(year),
         "overview.svg": overview_card(year),
         "heatmap.svg": heatmap_card(year),
+        "languages.svg": languages_card(by_repo, by_size),
     }
-    if by_size:
-        cards["languages.svg"] = languages_card(by_repo, by_size)
     for name, svg in cards.items():
         (ASSETS / name).write_text(svg, encoding="utf-8", newline="\n")
     version_images(cards)
