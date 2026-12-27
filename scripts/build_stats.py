@@ -46,12 +46,12 @@ def api(path):
     return json.loads(get("https://api.github.com/" + path))
 
 
-def calendar(query=""):
+def calendar(query="", past=None):
     """Return {date: (count, level)} from a public contribution calendar.
 
     It covers every repo, plus private ones while the profile shows private
-    contributions. Days are GitHub's own (UTC) days. Anything unreadable is an error,
-    never a zero.
+    contributions. Anything unreadable is an error, never a zero. `past` holds earlier
+    days, needed to check the last year's total.
     """
     page = get(f"https://github.com/users/{USER}/contributions{query}")
     cells = {}
@@ -69,23 +69,31 @@ def calendar(query=""):
     if len(days) < 300 or len(days) != len(cells) or (max(days) - min(days)).days + 1 != len(days):
         raise SystemExit(f"The contribution calendar has missing days ({len(days)} read); cards left unchanged.")
     total, shown = sum(n for n, _ in days.values()), re.search(r"([\d,]+)\s+contributions?\s+in\b", page)
-    if not shown or int(shown[1].replace(",", "")) != total:
+    # The last year's headline can also count a few days just before the first one drawn.
+    totals = [total]
+    for back in range(1, 8 if past else 1):
+        totals.append(totals[-1] + past.get(min(days) - dt.timedelta(back), (0,))[0])
+    if not shown or int(shown[1].replace(",", "")) not in totals:
         raise SystemExit(f"The days add up to {total}, but GitHub shows {shown and shown[1]}; cards left unchanged.")
     return days
 
 
-def history(year):
-    """Extend the last year's calendar back to the start of the account."""
+def history(today):
+    """Return every calendar day from the start of the account."""
     days = {}
-    for y in range(FIRST_YEAR, max(year).year + 1):
+    for y in range(FIRST_YEAR, today.year + 1):
         days.update(calendar(f"?from={y}-01-01&to={y}-12-31"))
-    return {**days, **year}
+    return days
 
 
 def streaks(days, today):
-    """Return the (first, last) day of the current and longest streaks, or None."""
+    """Return the (first, last) day of the current and longest streaks, or None.
+
+    `today` is the UTC date. Commits count on their author's local date, so in India
+    (UTC+5:30) tomorrow's square can already be filled; it then extends the streak.
+    """
     runs, day = [], min(days)
-    while day <= today:
+    while day <= today + dt.timedelta(1):
         if days.get(day, (0,))[0]:
             if runs and runs[-1][1] == day - dt.timedelta(1):
                 runs[-1] = (runs[-1][0], day)
@@ -147,10 +155,10 @@ def scale(peak):
     return tick, tick * max(2, -(-peak // tick))
 
 
-def streak_card(year):
+def streak_card(year, past, today):
     total = sum(n for n, _ in year.values())
     # Use the full history, so a streak is never cut off where the last year begins.
-    current, longest = streaks(history(year), max(year))
+    current, longest = streaks({**past, **year}, today)
     body = "".join(f'<path d="M{x} 34V166" stroke="{LINE}"/>' for x in (282, 564))
     for x, value, label, note in ((141, f"{total:,}", "Total contributions", "in the last year"),
                                   (705, plural(length(longest), "day"), "Longest streak", span(longest))):
@@ -333,12 +341,13 @@ def main():
     if not by_size:
         raise SystemExit("GitHub returned no repository languages; cards left unchanged.")
 
-    year = calendar()
     today = dt.datetime.now(dt.timezone.utc).date()
+    past = history(today)
+    year = calendar(past=past)
     if max(year) < today - dt.timedelta(1):
         raise SystemExit(f"The contribution calendar is out of date (ends {max(year)}); cards left unchanged.")
     cards = {
-        "streak.svg": streak_card(year),
+        "streak.svg": streak_card(year, past, today),
         "overview.svg": overview_card(year),
         "heatmap.svg": heatmap_card(year),
         "languages.svg": languages_card(by_repo, by_size),
