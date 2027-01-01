@@ -19,8 +19,8 @@ B.Tech CSE (Cloud Computing &amp; Automation) <b>@VIT Bhopal</b>
 
 <p><img src="./assets/streak.svg?v=9d76c7118d" alt="Total contributions in the last year, current streak and longest streak" width="100%"></p>
 
-<p><img src="./assets/overview.svg?v=8ccd1752f6" alt="Contributions per month over the last year" width="100%"></p>
+<p><img src="./assets/overview.svg?v=afdc0079d5" alt="Contributions per month over the last year" width="100%"></p>
 
 <p><img src="./assets/languages.svg?v=ed43f8dc26" alt="Top languages by repo and by code size" width="100%"></p>
 
-<p><img src="./assets/heatmap.svg?v=7edb9e6d55" alt="Contribution calendar for the last year, with a snake eating the green tiles" width="100%"></p>
+<p><img src="./assets/heatmap.svg?v=bc1cb7e8bd" alt="Contribution calendar for the last year, with a snake eating the green tiles" width="100%"></p>
